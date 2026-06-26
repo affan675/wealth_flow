@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WealthFlow | Interactive Personal Finance & Wealth Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        },
+                        emerald: {
+                            50: '#ecfdf5',
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="sticky top-0 z-40 w-full glass-card border-b border-slate-200 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md shadow-brand-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-chart-line text-lg"></i>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">
+                        WealthFlow
+                    </span>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <div class="hidden md:flex items-center space-x-1 lg:space-x-4">
+                    <a href="#dashboard" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">Dashboard</a>
+                    <a href="#simulator" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">Wealth Simulator</a>
+                    <a href="#budget" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">Budget Planner</a>
+                    <a href="#goals" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors">Goal Tracker</a>
+                </div>
+
+                <!-- Right Side Controls -->
+                <div class="flex items-center gap-3">
+                    <!-- Currency Selector -->
+                    <select id="currencySelector" onchange="updateCurrencySymbol()" class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold rounded-lg px-2 py-1.5 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="$">USD ($)</option>
+                        <option value="€">EUR (€)</option>
+                        <option value="£">GBP (£)</option>
+                        <option value="₹">INR (₹)</option>
+                        <option value="¥">JPY (¥)</option>
+                    </select>
+
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="Toggle Theme">
+                        <i id="themeIcon" class="fa-solid fa-moon text-slate-600 dark:text-slate-300"></i>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <i id="menuIcon" class="fa-solid fa-bars text-slate-600 dark:text-slate-300"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden md:hidden px-4 pt-2 pb-4 space-y-1 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+            <a href="#dashboard" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Dashboard</a>
+            <a href="#simulator" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Wealth Simulator</a>
+            <a href="#budget" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Budget Planner</a>
+            <a href="#goals" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Goal Tracker</a>
+        </div>
+    </nav>
+
+    <!-- MAIN WRAPPER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- HERO SECTION -->
+        <header class="text-center md:text-left md:flex md:items-center md:justify-between gap-8 bg-gradient-to-br from-brand-50 to-emerald-50 dark:from-slate-900 dark:to-slate-900/40 p-6 sm:p-10 rounded-3xl border border-brand-100/50 dark:border-slate-800/80 shadow-xl shadow-slate-100/50 dark:shadow-none transition-all">
+            <div class="space-y-4 max-w-2xl">
+                <div class="inline-flex items-center gap-2 bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">
+                    <i class="fa-solid fa-sparkles"></i> Take Control of Your Future
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+                    Simulate Wealth. <br>
+                    <span class="bg-gradient-to-r from-brand-500 to-emerald-500 bg-clip-text text-transparent">Visualize Financial Freedom.</span>
+                </h1>
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-lg font-medium">
+                    Map your path to financial independence. Plan budgets, forecast portfolio growth with compound interest, track your real-world saving goals, and get instant guidance.
+                </p>
+                <div class="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
+                    <a href="#simulator" class="px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-500/20 hover:shadow-brand-500/30 transition-all flex items-center gap-2">
+                        Try Wealth Simulator <i class="fa-solid fa-arrow-trend-up"></i>
+                    </a>
+                    <a href="#budget" class="px-5 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm border border-slate-200 dark:border-slate-700 shadow-sm transition-all flex items-center gap-2">
+                        Plan Monthly Budget <i class="fa-solid fa-wallet"></i>
+                    </a>
+                </div>
+            </div>
+            <!-- Interactive Highlight Metric Card -->
+            <div class="mt-8 md:mt-0 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-xl max-w-sm mx-auto md:mx-0 w-full relative overflow-hidden group">
+                <div class="absolute -right-8 -top-8 w-24 h-24 bg-brand-500/10 rounded-full blur-xl group-hover:bg-brand-500/20 transition-all"></div>
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 p-2.5 rounded-lg">
+                        <i class="fa-solid fa-bullseye text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Quick Insight</h4>
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Monthly Surplus Rate</p>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between items-baseline">
+                        <span id="quickSurplusPercent" class="text-3xl font-black text-slate-900 dark:text-white">0%</span>
+                        <span id="quickSurplusLabel" class="text-xs font-semibold text-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded">Good Margin</span>
+                    </div>
+                    <!-- Mini progress bar -->
+                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                        <div id="quickSurplusBar" class="bg-gradient-to-r from-emerald-400 to-emerald-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Calculated from your current Budget Planner data below.</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD HUB (SUMMARY STATS) -->
+        <section id="dashboard" class="scroll-mt-20 space-y-6">
+            <h2 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high text-brand-500"></i> Financial Command Center
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Net Worth / Target Estimate -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4 hover:border-brand-500/30 transition-all">
+                    <div class="p-4 bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 rounded-2xl">
+                        <i class="fa-solid fa-vault text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Simulated Peak Wealth</span>
+                        <h3 id="statSimulatedWealth" class="text-2xl font-extrabold text-slate-900 dark:text-white">$0</h3>
+                        <p class="text-xs text-slate-500">End of simulation period</p>
+                    </div>
+                </div>
+
+                <!-- Monthly Income -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4 hover:border-emerald-500/30 transition-all">
+                    <div class="p-4 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-2xl">
+                        <i class="fa-solid fa-money-bill-trend-up text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Monthly Income</span>
+                        <h3 id="statMonthlyIncome" class="text-2xl font-extrabold text-slate-900 dark:text-white">$0</h3>
+                        <p class="text-xs text-slate-500">From Budget Planner</p>
+                    </div>
+                </div>
+
+                <!-- Monthly Expenses -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4 hover:border-red-500/30 transition-all">
+                    <div class="p-4 bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 rounded-2xl">
+                        <i class="fa-solid fa-receipt text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Monthly Expenses</span>
+                        <h3 id="statMonthlyExpenses" class="text-2xl font-extrabold text-slate-900 dark:text-white">$0</h3>
+                        <p class="text-xs text-slate-500">Total bills & leisure spend</p>
+                    </div>
+                </div>
+
+                <!-- Net Monthly Savings -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4 hover:border-purple-500/30 transition-all">
+                    <div class="p-4 bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 rounded-2xl">
+                        <i class="fa-solid fa-piggy-bank text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Potential Savings</span>
+                        <h3 id="statMonthlySavings" class="text-2xl font-extrabold text-slate-900 dark:text-white">$0</h3>
+                        <p class="text-xs text-slate-500">Available to invest or save</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WEALTH SIMULATOR & COMPOUND INTEREST -->
+        <section id="simulator" class="scroll-mt-20 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Side: Interactive Sliders & Inputs -->
+            <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-calculator text-brand-500"></i> Growth Parameters
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Adjust sliders to dynamically project your long-term compound growth.</p>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- Initial Investment -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm font-semibold">
+                            <label for="initialPrincipal" class="text-slate-700 dark:text-slate-300">Initial Principal</label>
+                            <span class="text-brand-600 dark:text-brand-400 font-bold"><span class="curr-sym">$</span><span id="initialPrincipalVal">10,000</span></span>
+                        </div>
+                        <input id="initialPrincipal" type="range" min="0" max="250000" step="5000" value="10000" oninput="runWealthSimulation()" class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                        <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                            <span><span class="curr-sym">$</span>0</span>
+                            <span><span class="curr-sym">$</span>125K</span>
+                            <span><span class="curr-sym">$</span>250K+</span>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Addition -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm font-semibold">
+                            <label for="monthlyContribution" class="text-slate-700 dark:text-slate-300">Monthly Contribution</label>
+                            <span class="text-brand-600 dark:text-brand-400 font-bold"><span class="curr-sym">$</span><span id="monthlyContributionVal">500</span></span>
+                        </div>
+                        <div class="flex gap-2 items-center">
+                            <input id="monthlyContribution" type="range" min="0" max="10000" step="100" value="500" oninput="runWealthSimulation()" class="flex-grow h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                            <button onclick="syncBudgetSavingsToSimulator()" class="px-2 py-1 bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 rounded text-xs font-bold hover:bg-brand-100 transition-colors flex items-center gap-1 shrink-0" title="Link surplus from Budget Planner">
+                                <i class="fa-solid fa-link"></i> Link Budget
+                            </button>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                            <span><span class="curr-sym">$</span>0</span>
+                            <span><span class="curr-sym">$</span>5K</span>
+                            <span><span class="curr-sym">$</span>10K+</span>
+                        </div>
+                    </div>
+
+                    <!-- Annual Interest Rate -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm font-semibold">
+                            <label for="annualRate" class="text-slate-700 dark:text-slate-300">Annual Return Rate (Est.)</label>
+                            <span class="text-brand-600 dark:text-brand-400 font-bold"><span id="annualRateVal">8</span>%</span>
+                        </div>
+                        <input id="annualRate" type="range" min="0" max="20" step="0.5" value="8" oninput="runWealthSimulation()" class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                        <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                            <span>0% (Cash)</span>
+                            <span>10% (Index Fund)</span>
+                            <span>20% (Aggressive)</span>
+                        </div>
+                    </div>
+
+                    <!-- Calculation Period -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm font-semibold">
+                            <label for="simulationYears" class="text-slate-700 dark:text-slate-300">Years to Grow</label>
+                            <span class="text-brand-600 dark:text-brand-400 font-bold"><span id="simulationYearsVal">25</span> Years</span>
+                        </div>
+                        <input id="simulationYears" type="range" min="1" max="40" step="1" value="25" oninput="runWealthSimulation()" class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                        <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                            <span>1 Year</span>
+                            <span>20 Years</span>
+                            <span>40 Years</span>
+                        </div>
+                    </div>
+
+                    <!-- Compound Frequency -->
+                    <div class="space-y-2">
+                        <label for="compoundInterval" class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Compound Frequency</label>
+                        <select id="compoundInterval" onchange="runWealthSimulation()" class="w-full bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-xl px-3 py-2.5 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="12" selected>Monthly (Standard)</option>
+                            <option value="1">Annually</option>
+                            <option value="365">Daily</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Simulation Breakdown Summary -->
+                <div class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Growth Breakdown</h4>
+                    <div class="flex justify-between text-xs sm:text-sm">
+                        <span class="text-slate-500 dark:text-slate-400">Total Principal Invested:</span>
+                        <span id="breakdownPrincipal" class="font-bold text-slate-700 dark:text-slate-200">$0</span>
+                    </div>
+                    <div class="flex justify-between text-xs sm:text-sm">
+                        <span class="text-slate-500 dark:text-slate-400">Total Compound Interest:</span>
+                        <span id="breakdownInterest" class="font-bold text-emerald-500">$0</span>
+                    </div>
+                    <div class="h-px bg-slate-200 dark:bg-slate-700 my-2"></div>
+                    <div class="flex justify-between text-sm sm:text-base font-extrabold">
+                        <span class="text-slate-800 dark:text-slate-100">Final Wealth Goal:</span>
+                        <span id="breakdownTotal" class="text-brand-600 dark:text-brand-400">$0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Charts & Analysis Tab -->
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-6">
+                <!-- Tab Headers -->
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Growth Projection</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">See how compound interest outpaces direct savings over time.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="chartViewBtn" onclick="toggleSimView('chart')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow shadow-brand-500/10">Chart</button>
+                        <button id="tableViewBtn" onclick="toggleSimView('table')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Yearly Table</button>
+                    </div>
+                </div>
+
+                <!-- Simulation Visualizing Area -->
+                <div class="flex-grow flex items-center justify-center min-h-[300px]">
+                    <!-- Chart View -->
+                    <div id="simChartView" class="w-full h-full">
+                        <canvas id="wealthChart" class="w-full" style="max-height: 380px;"></canvas>
+                    </div>
+                    <!-- Table View (Hidden by default) -->
+                    <div id="simTableView" class="hidden w-full overflow-y-auto max-h-[380px] border border-slate-100 dark:border-slate-800 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider sticky top-0">
+                                    <th class="p-3">Year</th>
+                                    <th class="p-3">Total Invested</th>
+                                    <th class="p-3">Interest Earned</th>
+                                    <th class="p-3">End Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="simTableBody" class="text-xs sm:text-sm divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                                <!-- Dynamically filled rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Educational Message Box -->
+                <div class="p-4 rounded-2xl bg-brand-50/50 dark:bg-brand-950/20 border border-brand-100/30 dark:border-brand-900/40 flex items-start gap-3">
+                    <div class="text-brand-600 dark:text-brand-400 pt-0.5"><i class="fa-solid fa-lightbulb"></i></div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        <strong>Compound Interest Magic:</strong> As your simulated years increase, note how the green portion (interest accumulated) expands exponentially compared to the principal invested. Start early to leverage time!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BUDGET PLANNER -->
+        <section id="budget" class="scroll-mt-20 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Side: Budget Category Modifiers -->
+            <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-wallet text-emerald-500"></i> Monthly Budget Planner
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Establish your actual incomes and core expenses.</p>
+                    </div>
+                    <button onclick="openAddBudgetItemModal()" class="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-500/10 flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Add Item
+                    </button>
+                </div>
+
+                <!-- List of Items -->
+                <div class="space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Income Stream</h3>
+                    <div id="incomeItemsList" class="space-y-2 max-h-[160px] overflow-y-auto pr-1">
+                        <!-- Filled dynamically -->
+                    </div>
+
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 pt-2">Expense Streams</h3>
+                    <div id="expenseItemsList" class="space-y-2 max-h-[200px] overflow-y-auto pr-1">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+
+                <!-- Live Budget Analysis Bar -->
+                <div class="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-3">
+                    <div class="flex justify-between items-baseline">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Net Monthly Surplus</span>
+                        <span id="budgetSurplusDisplay" class="text-lg font-extrabold text-emerald-500">$0.00</span>
+                    </div>
+                    <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                        <div id="budgetUsageBar" class="bg-brand-500 h-full rounded-full" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                        <span id="budgetUsagePercent">Expenses use 0% of Income</span>
+                        <span id="budgetStatusLabel">Healthy Savings Rate</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Budget Visual Breakdowns & AI Recommendations -->
+            <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-6">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">Expense Distribution</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">See which categories are claiming most of your monthly cashflow.</p>
+                </div>
+
+                <!-- Pie Chart Area -->
+                <div class="flex-grow flex items-center justify-center min-h-[250px] relative">
+                    <canvas id="budgetChart" class="w-full" style="max-height: 250px;"></canvas>
+                    <div id="noDataAlert" class="hidden absolute inset-0 bg-slate-50/80 dark:bg-slate-900/95 flex flex-col items-center justify-center text-center p-4">
+                        <i class="fa-solid fa-chart-pie text-4xl text-slate-300 dark:text-slate-700 mb-2"></i>
+                        <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">No expenses recorded yet!</p>
+                        <p class="text-xs text-slate-400">Add incomes and expenses to see your pie breakdown.</p>
+                    </div>
+                </div>
+
+                <!-- Instant Insights Panel -->
+                <div class="p-5 rounded-2xl bg-gradient-to-r from-brand-500/10 to-emerald-500/10 border border-brand-100/30 dark:border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 uppercase tracking-wider">
+                            <i class="fa-solid fa-sparkles text-brand-500"></i> AI Financial Review
+                        </h4>
+                        <span class="text-[10px] bg-brand-500/20 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded-full font-bold">Local Model</span>
+                    </div>
+                    <p id="aiInsightText" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Calculating insight based on your current budget breakdown...
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SAVINGS GOALS TRACKER -->
+        <section id="goals" class="scroll-mt-20 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bullseye text-purple-500"></i> Savings & Financial Goals
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Define explicit life goals and track how close you are to making them reality.</p>
+                </div>
+                <button onclick="openAddGoalModal()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-purple-500/10 flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Set New Goal
+                </button>
+            </div>
+
+            <!-- List of Active Goals in dynamic cards -->
+            <div id="goalsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Filled dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800/80 py-8 mt-12 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-chart-line text-brand-600 text-sm"></i>
+                <span class="font-bold text-slate-700 dark:text-slate-300">WealthFlow</span> — Plan. Grow. Retire.
+            </div>
+            <div>
+                © 2026 WealthFlow Interactive. Designed for secure in-browser calculation. No personal data is stored outside your device.
+            </div>
+            <div class="flex gap-4">
+                <a href="#simulator" class="hover:text-brand-500 transition-colors">Simulator</a>
+                <a href="#budget" class="hover:text-brand-500 transition-colors">Budget</a>
+                <a href="#goals" class="hover:text-brand-500 transition-colors">Goals</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ADD BUDGET ITEM MODAL -->
+    <div id="budgetItemModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 max-w-md w-full rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white" id="budgetModalTitle">Add Budget Stream</h3>
+                <button onclick="closeAddBudgetItemModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <!-- Type Toggle -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Type</label>
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                        <button id="modalTypeIncome" onclick="setModalBudgetType('income')" class="py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm transition-all">Income</button>
+                        <button id="modalTypeExpense" onclick="setModalBudgetType('expense')" class="py-2 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all">Expense</button>
+                    </div>
+                </div>
+
+                <!-- Label / Name -->
+                <div class="space-y-1">
+                    <label for="budgetItemLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Name</label>
+                    <input id="budgetItemLabel" type="text" placeholder="e.g., Salary, Rent, Groceries" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none dark:text-white">
+                </div>
+
+                <!-- Category -->
+                <div id="categoryWrapper" class="space-y-1">
+                    <label for="budgetItemCategory" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Category</label>
+                    <select id="budgetItemCategory" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none dark:text-white">
+                        <option value="housing">Housing & Utilities</option>
+                        <option value="groceries">Groceries & Dining</option>
+                        <option value="transportation">Transportation</option>
+                        <option value="leisure">Leisure & Fun</option>
+                        <option value="investments">Investments & Savings</option>
+                        <option value="other">Other / Misc</option>
+                    </select>
+                </div>
+
+                <!-- Monthly Amount -->
+                <div class="space-y-1">
+                    <label for="budgetItemAmount" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Monthly Amount (<span class="curr-sym">$</span>)</label>
+                    <input id="budgetItemAmount" type="number" min="1" placeholder="0.00" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none dark:text-white">
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800/80 flex justify-end gap-2">
+                <button onclick="closeAddBudgetItemModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold hover:bg-slate-300 transition-colors">Cancel</button>
+                <button onclick="saveBudgetItem()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-brand-500/10">Save Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD SAVINGS GOAL MODAL -->
+    <div id="goalModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 max-w-md w-full rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Create Savings Goal</h3>
+                <button onclick="closeAddGoalModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <!-- Goal Name -->
+                <div class="space-y-1">
+                    <label for="goalName" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Goal Title</label>
+                    <input id="goalName" type="text" placeholder="e.g., Emergency Fund, Tesla Downpayment" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none dark:text-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Current Saved Amount -->
+                    <div class="space-y-1">
+                        <label for="goalCurrent" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Currently Saved (<span class="curr-sym">$</span>)</label>
+                        <input id="goalCurrent" type="number" min="0" placeholder="0" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none dark:text-white">
+                    </div>
+                    <!-- Target Amount -->
+                    <div class="space-y-1">
+                        <label for="goalTarget" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Target Goal (<span class="curr-sym">$</span>)</label>
+                        <input id="goalTarget" type="number" min="1" placeholder="e.g., 10000" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none dark:text-white">
+                    </div>
+                </div>
+
+                <!-- Icon select -->
+                <div class="space-y-1">
+                    <label for="goalIcon" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Theme Icon</label>
+                    <select id="goalIcon" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none dark:text-white">
+                        <option value="fa-piggy-bank">🐖 Piggy Bank</option>
+                        <option value="fa-car">🚗 Vehicle</option>
+                        <option value="fa-house">🏠 House / Real Estate</option>
+                        <option value="fa-plane">✈️ Vacation</option>
+                        <option value="fa-graduation-cap">🎓 Education</option>
+                        <option value="fa-heart-pulse">🏥 Medical Fund</option>
+                        <option value="fa-ring">💍 Celebration / Marriage</option>
+                    </select>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800/80 flex justify-end gap-2">
+                <button onclick="closeAddGoalModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold hover:bg-slate-300 transition-colors">Cancel</button>
+                <button onclick="saveGoalItem()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-purple-500/10">Set Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALERT / CUSTOM BANNER NOTIFICATION -->
+    <div id="toastNotification" class="fixed bottom-4 right-4 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg border border-slate-800 dark:border-slate-100 flex items-center gap-3 text-sm">
+        <span id="toastIcon" class="text-brand-500"><i class="fa-solid fa-check-circle"></i></span>
+        <span id="toastMessage">Change saved successfully!</span>
+    </div>
+
+    <!-- JAVASCRIPT STATE & CALCULATION LOGIC -->
+    <script src="script.js"></script>
+</body>
+</html>
